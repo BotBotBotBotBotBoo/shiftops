@@ -1,0 +1,37 @@
+name: "ShiftOps Opsgenie Terraform EOL Auditor"
+description: "Air-gapped read-only audit for deprecated opsgenie_* Terraform resources ahead of the April 5, 2027 shutdown."
+author: "ShiftOps"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  path:
+    description: "Directory containing Terraform (.tf) files to audit"
+    required: false
+    default: "."
+  fail-on-found:
+    description: "Fail the workflow step if deprecated opsgenie_* resources are detected"
+    required: false
+    default: "false"
+  site-url:
+    description: "Optional custom white-label toolkit URL for summary links"
+    required: false
+    default: "https://botbotbotbotbotboo.github.io/shiftops"
+runs:
+  using: "composite"
+  steps:
+    - name: Run zero-dependency Opsgenie Terraform EOL audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL: ${{ inputs.fail-on-found }}
+        INPUT_SITE_URL: ${{ inputs.site-url }}
+      run: |
+        FLAG=""
+        if [ "$INPUT_FAIL" = "true" ]; then
+          FLAG="--fail-on-found"
+        fi
+        python3 -B "${{ github.action_path }}/scripts/audit_opsgenie_tf.py" \
+          --path "$INPUT_PATH" \
+          --site-url "$INPUT_SITE_URL" \
+          $FLAG

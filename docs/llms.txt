@@ -1,0 +1,13 @@
+# ShiftOps — Air-Gapped DevOps Migration Toolkit
+
+> Independent, zero-telemetry, browser-side utilities enforcing Content-Security-Policy `default-src 'none'`. No secrets, tfstate files, or source code ever leave the user's machine.
+
+## Tools
+
+- [OpsShift: Opsgenie to Atlassian Operations Terraform Migrator](https://botbotbotbotbotboo.github.io/shiftops/opsshift/): Automatically converts `terraform.tfstate` into Terraform 1.5+ `imports.tf` blocks across all 16 official `opsgenie_*` -> `atlassian-operations_*` mappings ahead of the April 5, 2027 Opsgenie EOL. Includes missing composite-ID warnings, JSM Standard vs Premium/Enterprise tier-trap audit, and optional offline Python 3 stdlib CLI for CI/CD and multi-workspace solution partners.
+- [SentryShift: Sentry 2026 +208% Escape Calculator & SDK Migrator](https://botbotbotbotbotboo.github.io/shiftops/sentryshift/): Models 3-year TCO comparing Sentry 2026 Team ($80/mo) & Business ($150/mo) plans against self-hosted GlitchTip/Bugsink or Better Stack, generates local `docker-compose.yml` + `.env` using Web Crypto secrets, and rewrites JS/TS/Python `Sentry.init()` snippets.
+
+## Commercial & White-Label Licensing
+
+- All web utilities are free to run locally with zero sign-up.
+- Enterprise CLI pack and full white-label source licensing are available for Atlassian Solution Partners and DevOps consultancies.

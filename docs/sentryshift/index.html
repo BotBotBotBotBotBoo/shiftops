@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none';">
+  <title>SentryShift — Air-Gapped Sentry +208% Escape Calculator, Docker Compose &amp; SDK Migrator</title>
+  <link rel="canonical" href="https://botbotbotbotbotboo.github.io/shiftops/sentryshift/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ShiftOps SentryShift — Sentry +208% Escape Calculator & SDK Migrator">
+  <meta property="og:description" content="Calculate 3-year Sentry TCO, generate GlitchTip/Bugsink docker-compose.yml, and audit Sentry.init() offline.">
+  <meta property="og:url" content="https://botbotbotbotbotboo.github.io/shiftops/sentryshift/">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShiftOps SentryShift \u2014 Sentry Price Hike TCO, GlitchTip/Bugsink & SDK Migrator","applicationCategory":"DeveloperApplication","operatingSystem":"Web (Air-Gapped Client-Side)","url":"https://botbotbotbotbotboo.github.io/shiftops/sentryshift/","description":"Air-gapped calculator for Sentry 2026 Team (+208%) and Business (+87.5%) price increases, offline GlitchTip/Bugsink docker-compose.yml generator, and Sentry.init() SDK auditor.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]</script>
+  <meta name="description" content="100% offline, single-file utility to calculate Sentry's 2026 +208% Team / +87.5% Business price hike impact, generate GlitchTip/Bugsink docker-compose.yml configs, and migrate Sentry SDK init snippets safely.">
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #121a2a;
+      --surface-2: #182338;
+      --border: #263552;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: inline-block;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    }
+    .pill.ok { border-color: rgba(34,197,94,0.45); color: #86efac; background: rgba(34,197,94,0.08); }
+    .pill.warn { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(245,158,11,0.08); }
+
+    .hero { margin-bottom: 24px; }
+    .hero h1 { font-size: clamp(24px, 3.2vw, 34px); margin: 0 0 10px; line-height: 1.2; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: var(--muted); max-width: 860px; font-size: 15px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 17px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .section-title { font-size: 21px; margin: 30px 0 8px; letter-spacing: -0.01em; }
+    .section-desc { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .field-grid { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 13.5px;
+      font-family: var(--sans);
+    }
+    textarea { font-family: var(--mono); font-size: 12.5px; min-height: 185px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; text-align: center;
+    }
+    .kpi-val { font-size: 20px; font-weight: 700; font-family: var(--mono); }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, a.btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; text-decoration: none;
+      border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    button:hover, a.btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent; color: #fff;
+    }
+    .btn-green {
+      background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.5); color: #86efac;
+    }
+
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.03em;
+    }
+    .badge-blue { background: rgba(56,189,248,0.14); color: #7dd3fc; }
+    .badge-green { background: rgba(34,197,94,0.14); color: #86efac; }
+    .badge-amber { background: rgba(245,158,11,0.14); color: #fcd34d; }
+    .badge-red { background: rgba(239,68,68,0.14); color: #fca5a5; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; font-weight: 600; background: var(--surface-2); }
+    .num { font-family: var(--mono); text-align: right; }
+
+    .code-out {
+      background: #070b13; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: var(--mono); font-size: 12px;
+      overflow-x: auto; white-space: pre; max-height: 360px; margin: 0;
+      color: #dbeafe;
+    }
+
+    .escape-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 26px; }
+    @media (max-width: 820px) { .escape-grid { grid-template-columns: 1fr; } }
+    .escape-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .escape-card.highlight { border-color: rgba(56,189,248,0.6); }
+    .feature-list { margin: 10px 0 14px; padding-left: 18px; font-size: 13px; color: var(--muted); }
+    .feature-list li { margin-bottom: 6px; }
+    .disclosure { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+    .audit-list { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; }
+    .audit-item {
+      padding: 9px 11px; border-radius: 8px; font-size: 12.5px; border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .audit-item.warn { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.08); }
+    .audit-item.ok { border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.08); }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.14); color: #7dd3fc; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    footer {
+      margin-top: 38px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-size: 12.5px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand"><span class="brand-dot"></span> SentryShift</div>
+      <div class="pill-row">
+        <span class="pill ok">CSP: default-src 'none' (0 Network Requests)</span>
+        <span class="pill warn">2026 Sentry Hike: Team +208% · Business +87.5%</span>
+        <span class="pill">100% Free &amp; Offline Single-File Utility</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Sentry +208% Price-Hike Escape Calculator, Docker Compose &amp; SDK Migrator</h1>
+      <p>
+        In 2026, Sentry raised Team base pricing from <strong>$26/mo to $80/mo (+208%)</strong> and Business from <strong>$80/mo to $150/mo (+87.5%)</strong> before event/replay overages. Model your exact 3-year bill shock, generate ready-to-deploy <strong>GlitchTip</strong> or <strong>Bugsink</strong> Docker stacks, and rewrite your <code>Sentry.init()</code> config completely offline—zero keys ever leave your browser.
+      </p>
+    </section>
+
+    <!-- MODULE 1: TCO CALCULATOR -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>
+          1. Sentry 2026 Bill Shock Inputs
+          <span class="badge badge-amber">EDITABLE OVERAGES</span>
+        </h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="in-plan">Current Sentry Tier (2026 Base)</label>
+            <select id="in-plan">
+              <option value="team">Team ($26 -&gt; $80/mo, +208%)</option>
+              <option value="business">Business ($80 -&gt; $150/mo, +87.5%)</option>
+              <option value="custom">Custom / Enterprise Contract</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="in-custom-base">Custom Base ($/mo, if Custom)</label>
+            <input type="number" id="in-custom-base" min="0" step="10" value="300" disabled>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="in-overage">Monthly Overages (Events/Replays/Spans, $)</label>
+            <input type="number" id="in-overage" min="0" step="5" value="60">
+          </div>
+          <div class="field">
+            <label for="in-growth">Expected Annual Volume Growth (%)</label>
+            <input type="number" id="in-growth" min="0" max="200" step="5" value="20">
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="in-betterstack">Managed Alternative Est. (Better Stack, $/mo)</label>
+            <input type="number" id="in-betterstack" min="0" step="5" value="35">
+          </div>
+          <div class="field">
+            <label for="in-railway">1-Click Container Host (GlitchTip on Railway, $/mo)</label>
+            <input type="number" id="in-railway" min="0" step="5" value="20">
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="in-vps">Bare VPS Self-Host (4GB VM, $/mo)</label>
+            <input type="number" id="in-vps" min="0" step="2" value="12">
+          </div>
+          <div class="field">
+            <label for="in-ops-hrs">Bare VPS Monthly Maintenance (hrs @ $80/hr)</label>
+            <input type="number" id="in-ops-hrs" min="0" max="40" step="0.5" value="1.5">
+          </div>
+        </div>
+        <p class="disclosure">
+          Note: Sentry Team ($26-&gt;$80) and Business ($80-&gt;$150) base jumps reflect verified 2026 plan updates. Adjust overage and destination inputs to match your actual monthly invoice and traffic volume.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>
+          2. 3-Year Escape Savings Summary
+          <span class="badge badge-green">LIVE TCO</span>
+        </h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val" style="color:var(--red);" id="kpi-sentry-mo">$140</div>
+            <div class="kpi-lbl">Sentry Monthly (Yr 1)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" style="color:var(--amber);" id="kpi-hike-yr">+$648</div>
+            <div class="kpi-lbl">Pure Base Hike / Yr</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" style="color:var(--green);" id="kpi-save-managed">$4,788</div>
+            <div class="kpi-lbl">3-Yr Save (Managed)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" style="color:var(--accent);" id="kpi-save-railway">$5,328</div>
+            <div class="kpi-lbl">3-Yr Save (Railway)</div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Escape Option</th>
+                <th>SDK Compat</th>
+                <th class="num">Yr 1 Total</th>
+                <th class="num">3-Yr Total</th>
+                <th class="num">3-Yr Saved</th>
+              </tr>
+            </thead>
+            <tbody id="tco-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ESCAPE ROUTES (TRANSPARENT DISCLOSED PARTNER LINKS) -->
+    <h2 class="section-title">Two Zero-DevOps-Headache Escape Routes (Keep Your Existing Sentry SDK)</h2>
+    <p class="section-desc">
+      Both GlitchTip and Bugsink speak Sentry's ingest protocol, and Better Stack provides managed error tracking + logs + uptime in one workspace. Pick the model that fits your team's ops tolerance.
+    </p>
+    <div class="escape-grid">
+      <div class="escape-card highlight">
+        <div>
+          <span class="badge badge-blue">MANAGED CLOUD · ZERO SERVER MAINTENANCE</span>
+          <h3 style="margin:10px 0 6px;font-size:18px;">Route A: Better Stack Errors + Uptime + Logs</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">
+            Best if you do not want to maintain Postgres, Redis, backups, or upgrades yourself and want predictable usage-based telemetry plus incident on-call in one place.
+          </p>
+          <ul class="feature-list">
+            <li>Drop-in error monitoring combined with logs, traces, and on-call alerting.</li>
+            <li>Zero database tuning, zero Docker upgrades, zero disk-full outages.</li>
+            <li>Free tier available to benchmark real production event volume before switching.</li>
+          </ul>
+        </div>
+        <div>
+          <a class="btn btn-primary" id="cta-betterstack" href="https://betterstack.com/" target="_blank" rel="noopener noreferrer" style="width:100%;padding:11px;">Explore Better Stack (Managed Escape) -&gt;</a>
+          <p class="disclosure" style="text-align:center;">Disclosure: Affiliate partner link. No extra cost to you; helps keep this offline tool 100% free.</p>
+        </div>
+      </div>
+
+      <div class="escape-card">
+        <div>
+          <span class="badge badge-green">1-CLICK SELF-HOST · MIT OPEN SOURCE</span>
+          <h3 style="margin:10px 0 6px;font-size:18px;">Route B: Deploy GlitchTip / Bugsink on Railway</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">
+            Best if you want 100% open-source Sentry-SDK compatibility (swap DSN only) without babysitting Linux security patches, Nginx TLS certs, or bare VPS cron jobs.
+          </p>
+          <ul class="feature-list">
+            <li>Managed Postgres + Redis + GlitchTip container with automatic HTTPS.</li>
+            <li>No per-seat tax—add unlimited engineers and unlimited projects.</li>
+            <li>Usage-based compute billing; scale containers up or down in seconds.</li>
+          </ul>
+        </div>
+        <div>
+          <a class="btn btn-green" id="cta-railway" href="https://railway.com/" target="_blank" rel="noopener noreferrer" style="width:100%;padding:11px;">Deploy GlitchTip / Bugsink on Railway -&gt;</a>
+          <p class="disclosure" style="text-align:center;">Disclosure: Referral link. You can also run the generated Docker Compose file below on any VPS.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 2 & 3: DOCKER COMPOSE GENERATOR + SDK MIGRATOR -->
+    <div class="grid-2">
+      <!-- Docker Compose Generator -->
+      <section class="card">
+        <h2>
+          3. Offline Docker Compose &amp; .env Generator
+          <span class="badge badge-blue">ZERO-DEPENDENCY</span>
+        </h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="dc-target">Self-Hosted Target Engine</label>
+            <select id="dc-target">
+              <option value="glitchtip">GlitchTip (MIT · Errors + Basic Perf + Uptime)</option>
+              <option value="bugsink">Bugsink (Lightweight · Pure Error Tracking)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dc-domain">Public Domain</label>
+            <input type="text" id="dc-domain" value="errors.example.com">
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="dc-email">Default From / Admin Email</label>
+            <input type="text" id="dc-email" value="ops@example.com">
+          </div>
+          <div class="field">
+            <label for="dc-retention">Event Retention (Days)</label>
+            <input type="number" id="dc-retention" min="7" max="365" value="90">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn-primary" id="btn-gen-dc" type="button">Regenerate Secret &amp; Stack</button>
+          <button id="btn-copy-dc" type="button">Copy docker-compose.yml</button>
+          <button id="btn-dl-dc" type="button">Download docker-compose.yml</button>
+          <button id="btn-dl-env" type="button">Download .env</button>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" data-group="dc" data-tab="dc-yaml-pane" type="button">docker-compose.yml</button>
+          <button class="tab-btn" data-group="dc" data-tab="dc-env-pane" type="button">.env (Local Secret)</button>
+        </div>
+        <div class="tab-pane active" data-group="dc" id="dc-yaml-pane">
+          <pre class="code-out" id="dc-yaml-out"></pre>
+        </div>
+        <div class="tab-pane" data-group="dc" id="dc-env-pane">
+          <pre class="code-out" id="dc-env-out"></pre>
+        </div>
+      </section>
+
+      <!-- SDK Migrator -->
+      <section class="card">
+        <h2>
+          4. Local Sentry SDK Config Migrator &amp; Auditor
+          <span class="badge badge-green">AIR-GAPPED</span>
+        </h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="sdk-dest">Target Backend</label>
+            <select id="sdk-dest">
+              <option value="glitchtip">GlitchTip (Sentry SDK Compatible)</option>
+              <option value="bugsink">Bugsink (Sentry SDK — Errors Only)</option>
+              <option value="betterstack">Better Stack (Managed Errors)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sdk-dsn">New Target DSN</label>
+            <input type="text" id="sdk-dsn" value="https://REPLACE_KEY@errors.example.com/1">
+          </div>
+        </div>
+        <div class="field">
+          <label for="sdk-input">Paste Existing <code>Sentry.init(...)</code> or <code>sentry_sdk.init(...)</code> Snippet</label>
+          <textarea id="sdk-input" spellcheck="false"></textarea>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn-primary" id="btn-migrate-sdk" type="button">Audit &amp; Rewrite Config</button>
+          <button id="btn-demo-js" type="button">Load JS/TS Demo</button>
+          <button id="btn-demo-py" type="button">Load Python Demo</button>
+          <button id="btn-copy-sdk" type="button">Copy Migrated Snippet</button>
+          <button id="btn-dl-checklist" type="button">Download Cutover Checklist (.md)</button>
+        </div>
+        <ul class="audit-list" id="sdk-audit-list"></ul>
+        <pre class="code-out" id="sdk-output"></pre>
+      </section>
+    </div>
+
+    <footer>
+      <div><strong>SentryShift</strong> — Independent air-gapped DevOps escape utility. Not affiliated with Sentry, GlitchTip, Bugsink, Better Stack, or Railway.</div>
+      <div>Zero trackers · Zero cookies · Zero backend · Strict CSP <code>default-src 'none'</code></div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DEPLOYMENT CONFIG — Replace these 2 URLs before publishing (30 sec setup)
+    // =========================================================================
+    window.SENTRYSHIFT_CONFIG = {
+      BETTER_STACK_REF_URL: "https://betterstack.com/",
+      RAILWAY_REF_URL: "https://railway.com/",
+      WHITELABEL_BRAND: "ShiftOps"
+    };
+
+    /* SENTRYSHIFT_ENGINE_START */
+    const VERIFIED_SENTRY_PLANS = {
+      team: { label: "Team", oldBase: 26, newBase: 80 },
+      business: { label: "Business", oldBase: 80, newBase: 150 }
+    };
+
+    function sanitizeDomain(raw) {
+      const cleaned = String(raw || "errors.example.com")
+        .trim()
+        .replace(/^https?:\/\//i, "")
+        .replace(/\/.*$/, "")
+        .replace(/[^a-zA-Z0-9.-]/g, "");
+      return cleaned || "errors.example.com";
+    }
+
+    function sanitizeEmail(raw) {
+      const cleaned = String(raw || "ops@example.com").trim().replace(/[\r\n"'`$]/g, "");
+      return cleaned || "ops@example.com";
+    }
+
+    function generateHexSecret(bytesLen) {
+      const n = bytesLen || 32;
+      if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+        const arr = new Uint8Array(n);
+        crypto.getRandomValues(arr);
+        return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Deterministic-safe fallback only for non-browser test harnesses without Web Crypto
+      let out = "";
+      for (let i = 0; i < n; i++) {
+        out += ((i * 37 + 19) % 256).toString(16).padStart(2, "0");
+      }
+      return out;
+    }
+
+    function computeThreeYearTCO(inputs) {
+      const planKey = inputs.plan || "team";
+      let oldBase = 0;
+      let newBase = 0;
+      if (planKey === "team" || planKey === "business") {
+        oldBase = VERIFIED_SENTRY_PLANS[planKey].oldBase;
+        newBase = VERIFIED_SENTRY_PLANS[planKey].newBase;
+      } else {
+        newBase = Math.max(0, Number(inputs.customBase) || 0);
+        oldBase = newBase;
+      }
+
+      const overageMo = Math.max(0, Number(inputs.overageMo) || 0);
+      const growthRate = Math.max(0, Number(inputs.annualGrowthPct) || 0) / 100.0;
+      const betterStackMo = Math.max(0, Number(inputs.betterStackMo) || 0);
+      const railwayMo = Math.max(0, Number(inputs.railwayMo) || 0);
+      const vpsMo = Math.max(0, Number(inputs.vpsMo) || 0);
+      const opsHrsMo = Math.max(0, Number(inputs.opsHrsMo) || 0);
+      const opsHourlyRate = Number(inputs.opsHourlyRate) || 80;
+
+      // Year 1..3 projection (overages grow with traffic; base plan stays flat)
+      let sentryYr1 = 0;
+      let sentry3Yr = 0;
+      let betterStackYr1 = 0;
+      let betterStack3Yr = 0;
+      let railwayYr1 = 0;
+      let railway3Yr = 0;
+      let vpsCashYr1 = 0;
+      let vpsTotal3Yr = 0;
+
+      for (let yr = 0; yr < 3; yr++) {
+        const mult = Math.pow(1 + growthRate, yr);
+        const sYr = (newBase + overageMo * mult) * 12;
+        const bYr = (betterStackMo * (1 + (mult - 1) * 0.5)) * 12;
+        const rYr = (railwayMo * (1 + (mult - 1) * 0.35)) * 12;
+        const vYr = (vpsMo + opsHrsMo * opsHourlyRate) * 12;
+
+        if (yr === 0) {
+          sentryYr1 = sYr;
+          betterStackYr1 = bYr;
+          railwayYr1 = rYr;
+          vpsCashYr1 = vYr;
+        }
+        sentry3Yr += sYr;
+        betterStack3Yr += bYr;
+        railway3Yr += rYr;
+        vpsTotal3Yr += vYr;
+      }
+
+      return {
+        sentryMonthlyYr1: newBase + overageMo,
+        annualBaseHikeDelta: (newBase - oldBase) * 12,
+        rows: [
+          {
+            id: "sentry",
+            name: "Stay on Sentry (2026 Pricing)",
+            compat: "Native",
+            yr1: Math.round(sentryYr1),
+            yr3: Math.round(sentry3Yr),
+            saved3Yr: 0
+          },
+          {
+            id: "betterstack",
+            name: "Better Stack (Managed Cloud)",
+            compat: "Managed SDK",
+            yr1: Math.round(betterStackYr1),
+            yr3: Math.round(betterStack3Yr),
+            saved3Yr: Math.round(sentry3Yr - betterStack3Yr)
+          },
+          {
+            id: "railway",
+            name: "GlitchTip / Bugsink on Railway",
+            compat: "100% Sentry DSN",
+            yr1: Math.round(railwayYr1),
+            yr3: Math.round(railway3Yr),
+            saved3Yr: Math.round(sentry3Yr - railway3Yr)
+          },
+          {
+            id: "vps",
+            name: "Bare VPS Self-Host (incl. Ops Time)",
+            compat: "100% Sentry DSN",
+            yr1: Math.round(vpsCashYr1),
+            yr3: Math.round(vpsTotal3Yr),
+            saved3Yr: Math.round(sentry3Yr - vpsTotal3Yr)
+          }
+        ]
+      };
+    }
+
+    function generateDockerStack(opts) {
+      const target = opts.target === "bugsink" ? "bugsink" : "glitchtip";
+      const domain = sanitizeDomain(opts.domain);
+      const email = sanitizeEmail(opts.email);
+      const retention = Math.max(7, Math.min(365, parseInt(opts.retentionDays, 10) || 90));
+      const secretKey = opts.secretKey || generateHexSecret(32);
+      const dbPass = opts.dbPass || generateHexSecret(16);
+
+      if (target === "glitchtip") {
+        const env = [
+          "# Generated offline by SentryShift — keep out of git",
+          `SECRET_KEY=${secretKey}`,
+          `POSTGRES_PASSWORD=${dbPass}`,
+          `DATABASE_URL=postgres://glitchtip:${dbPass}@postgres:5432/glitchtip`,
+          "REDIS_URL=redis://redis:6379/0",
+          `GLITCHTIP_DOMAIN=https://${domain}`,
+          `DEFAULT_FROM_EMAIL=${email}`,
+          `GLITCHTIP_MAX_EVENT_LIFE_DAYS=${retention}`,
+          "ENABLE_USER_REGISTRATION=False",
+          "ENABLE_ORGANIZATION_CREATION=False",
+          "CELERY_WORKER_CONCURRENCY=2"
+        ].join("\n");
+
+        const yaml = [
+          "# GlitchTip Self-Hosted Stack (Sentry-SDK Compatible)",
+          "# Quick start: docker compose up -d && docker compose exec web ./manage.py migrate && docker compose exec web ./manage.py createsuperuser",
+          "services:",
+          "  postgres:",
+          "    image: postgres:16-alpine",
+          "    restart: unless-stopped",
+          "    environment:",
+          "      POSTGRES_DB: glitchtip",
+          "      POSTGRES_USER: glitchtip",
+          "      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}",
+          "    volumes:",
+          "      - glitchtip_pg:/var/lib/postgresql/data",
+          "",
+          "  redis:",
+          "    image: redis:7-alpine",
+          "    restart: unless-stopped",
+          "",
+          "  web:",
+          "    image: glitchtip/glitchtip:latest",
+          "    restart: unless-stopped",
+          "    depends_on: [postgres, redis]",
+          "    env_file: [.env]",
+          "    ports:",
+          '      - "127.0.0.1:8000:8000"',
+          "",
+          "  worker:",
+          "    image: glitchtip/glitchtip:latest",
+          "    restart: unless-stopped",
+          "    depends_on: [postgres, redis]",
+          "    env_file: [.env]",
+          "    command: ./bin/run-celery-with-beat.sh",
+          "",
+          "volumes:",
+          "  glitchtip_pg:"
+        ].join("\n");
+
+        return { yaml, env };
+      }
+
+      // Bugsink lightweight stack
+      const env = [
+        "# Generated offline by SentryShift — keep out of git",
+        `SECRET_KEY=${secretKey}`,
+        `BASE_URL=https://${domain}`,
+        `CREATE_SUPERUSER=${email}:CHANGE_ME_ON_FIRST_LOGIN`,
+        `RETENTION_MAX_EVENT_AGE_DAYS=${retention}`,
+        "SINGLENODE=True",
+        "PORT=8000"
+      ].join("\n");
+
+      const yaml = [
+        "# Bugsink Lightweight Self-Hosted Stack (Sentry-SDK Compatible, Errors Only)",
+        "# Quick start: docker compose up -d (put behind Caddy/Nginx TLS reverse proxy)",
+        "services:",
+        "  bugsink:",
+        "    image: bugsink/bugsink:latest",
+        "    restart: unless-stopped",
+        "    env_file: [.env]",
+        "    ports:",
+        '      - "127.0.0.1:8000:8000"',
+        "    volumes:",
+        "      - bugsink_data:/data",
+        "",
+        "volumes:",
+        "  bugsink_data:"
+      ].join("\n");
+
+      return { yaml, env };
+    }
+
+    function migrateSentrySdkConfig(snippet, targetDest, newDsn) {
+      const dest = targetDest || "glitchtip";
+      const safeDsn = String(newDsn || "https://REPLACE_KEY@errors.example.com/1").trim();
+      const raw = String(snippet || "");
+      const isPython = /sentry_sdk\.init|traces_sample_rate|profiles_sample_rate/.test(raw);
+      const commentPrefix = isPython ? "# " : "// ";
+
+      const findings = [];
+      let dsnReplaced = false;
+
+      // Replace DSN line while preserving quotes and indentation
+      const lines = raw.split(/\r?\n/);
+      const outLines = [];
+
+      const dsnRegex = /^(\s*)(dsn\s*[:=]\s*)(["'`])([^"'`]+)\3(.*)$/;
+      const unsupportedChecks = [
+        {
+          regex: /\b(replaysSessionSampleRate|replaysOnErrorSampleRate|replayIntegration)\b/,
+          appliesTo: ["glitchtip", "bugsink"],
+          severity: "warn",
+          msg: "Session Replay is Sentry-proprietary and unsupported on GlitchTip/Bugsink (commented out to prevent wasted client bandwidth)."
+        },
+        {
+          regex: /\b(profilesSampleRate|profiles_sample_rate|profileSessionSampleRate)\b/,
+          appliesTo: ["glitchtip", "bugsink"],
+          severity: "warn",
+          msg: "Continuous Profiling is unsupported on GlitchTip/Bugsink (commented out)."
+        },
+        {
+          regex: /\b(tracesSampleRate|traces_sample_rate)\b/,
+          appliesTo: ["bugsink"],
+          severity: "warn",
+          msg: "Bugsink focuses strictly on error tracking (APM traces disabled to avoid rejected/ignored envelopes)."
+        },
+        {
+          regex: /\b(tracesSampleRate|traces_sample_rate)\b/,
+          appliesTo: ["glitchtip"],
+          severity: "ok",
+          msg: "GlitchTip supports basic performance transactions; keep tracesSampleRate conservative (<= 0.1) to protect Postgres storage."
+        },
+        {
+          regex: /\b(feedbackIntegration|spotlight)\b/,
+          appliesTo: ["glitchtip", "bugsink"],
+          severity: "warn",
+          msg: "Sentry UI add-on (Feedback/Spotlight) is not supported on open-source ingest backends (commented out)."
+        }
+      ];
+
+      const seenMsgs = new Set();
+
+      for (const line of lines) {
+        const dsnMatch = line.match(dsnRegex);
+        if (dsnMatch) {
+          dsnReplaced = true;
+          const indent = dsnMatch[1];
+          const keyPart = dsnMatch[2];
+          const quote = dsnMatch[3];
+          const tail = dsnMatch[5];
+          outLines.push(`${indent}${keyPart}${quote}${safeDsn}${quote}${tail}`);
+          findings.push({
+            severity: "ok",
+            msg: "Replaced legacy Sentry DSN with target DSN (old key redacted from audit)."
+          });
+          continue;
+        }
+
+        let shouldComment = false;
+        for (const chk of unsupportedChecks) {
+          if (chk.appliesTo.includes(dest) && chk.regex.test(line)) {
+            if (!seenMsgs.has(chk.msg)) {
+              findings.push({ severity: chk.severity, msg: chk.msg });
+              seenMsgs.add(chk.msg);
+            }
+            if (chk.severity === "warn") {
+              shouldComment = true;
+            }
+          }
+        }
+
+        if (shouldComment && !line.trim().startsWith("//") && !line.trim().startsWith("#")) {
+          const indentMatch = line.match(/^(\s*)/);
+          const indent = indentMatch ? indentMatch[1] : "";
+          outLines.push(`${indent}${commentPrefix}[SentryShift disabled for ${dest}] ${line.trim()}`);
+        } else {
+          outLines.push(line);
+        }
+      }
+
+      if (!dsnReplaced) {
+        findings.push({
+          severity: "warn",
+          msg: "No explicit dsn field detected in snippet. If you configure DSN via SENTRY_DSN env var, update SENTRY_DSN in your deployment secrets."
+        });
+      }
+
+      if (dest === "betterstack") {
+        findings.push({
+          severity: "ok",
+          msg: "Better Stack target selected: verify your workspace Error Tracking ingest DSN and alert routing rules in Better Stack."
+        });
+      }
+
+      return {
+        language: isPython ? "python" : "javascript",
+        dsnReplaced,
+        findings,
+        migratedCode: outLines.join("\n")
+      };
+    }
+
+    function buildCutoverChecklistMd(targetDest, domain) {
+      const safeDomain = sanitizeDomain(domain);
+      return [
+        `# Sentry Escape Zero-Downtime Cutover Checklist (${targetDest})`,
+        "",
+        "## Phase 1: Parallel Provisioning (Day 1)",
+        `- [ ] Provision target backend (${targetDest === "betterstack" ? "Better Stack workspace" : "https://" + safeDomain + " with TLS & automated DB backups"}).`,
+        "- [ ] Create matching Projects and copy new DSNs into staging secrets.",
+        "- [ ] Recreate critical Slack / PagerDuty / Email alert rules on the new backend.",
+        "",
+        "## Phase 2: SDK & Source Map Verification (Day 2-3)",
+        "- [ ] Deploy rewritten SDK config to staging (disabled unsupported Replay/Profiling flags).",
+        "- [ ] Trigger a synthetic test exception and confirm stack trace symbolication.",
+        "- [ ] Update CI/CD source map upload token & URL (if using `sentry-cli` / Vite / Webpack plugin).",
+        "",
+        "## Phase 3: Production Cutover & Billing Cancellation (Day 4-14)",
+        "- [ ] Swap `SENTRY_DSN` in production secrets and perform rolling deploy.",
+        "- [ ] Monitor error ingestion rate for 7-14 days before canceling Sentry paid tier.",
+        "- [ ] Export historical unresolved issue links / CSV if required for compliance, then downgrade Sentry before next renewal date."
+      ].join("\n");
+    }
+    /* SENTRYSHIFT_ENGINE_END */
+
+    // =========================================================================
+    // UI WIRING (Browser Runtime Only)
+    // =========================================================================
+    const DEMO_JS = `import * as Sentry from "@sentry/browser";
+
+Sentry.init({
+  dsn: "https://a1b2c3d4e5f6@o123456.ingest.us.sentry.io/4500001",
+  environment: process.env.NODE_ENV,
+  release: "webapp@2.4.1",
+  tracesSampleRate: 0.2,
+  profilesSampleRate: 0.1,
+  replaysSessionSampleRate: 0.1,
+  replaysOnErrorSampleRate: 1.0,
+  integrations: [
+    Sentry.browserTracingIntegration(),
+    Sentry.replayIntegration(),
+  ],
+});`;
+
+    const DEMO_PY = `import sentry_sdk
+
+sentry_sdk.init(
+    dsn="https://f6e5d4c3b2a1@o123456.ingest.us.sentry.io/4500002",
+    environment="production",
+    traces_sample_rate=0.15,
+    profiles_sample_rate=0.1,
+    send_default_pii=False,
+)`;
+
+    function fmtUsd(n) {
+      const sign = n < 0 ? "-" : "";
+      return sign + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+    }
+
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    let currentStack = { yaml: "", env: "" };
+
+    function renderTco() {
+      const plan = document.getElementById("in-plan").value;
+      const customInput = document.getElementById("in-custom-base");
+      customInput.disabled = plan !== "custom";
+
+      const res = computeThreeYearTCO({
+        plan,
+        customBase: customInput.value,
+        overageMo: document.getElementById("in-overage").value,
+        annualGrowthPct: document.getElementById("in-growth").value,
+        betterStackMo: document.getElementById("in-betterstack").value,
+        railwayMo: document.getElementById("in-railway").value,
+        vpsMo: document.getElementById("in-vps").value,
+        opsHrsMo: document.getElementById("in-ops-hrs").value
+      });
+
+      document.getElementById("kpi-sentry-mo").textContent = fmtUsd(res.sentryMonthlyYr1);
+      document.getElementById("kpi-hike-yr").textContent = (res.annualBaseHikeDelta >= 0 ? "+" : "") + fmtUsd(res.annualBaseHikeDelta);
+      document.getElementById("kpi-save-managed").textContent = fmtUsd(res.rows[1].saved3Yr);
+      document.getElementById("kpi-save-railway").textContent = fmtUsd(res.rows[2].saved3Yr);
+
+      const tbody = document.getElementById("tco-table-body");
+      tbody.textContent = "";
+      for (const r of res.rows) {
+        const tr = document.createElement("tr");
+        const cells = [r.name, r.compat, fmtUsd(r.yr1), fmtUsd(r.yr3), r.id === "sentry" ? "Baseline" : fmtUsd(r.saved3Yr)];
+        cells.forEach((val, idx) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          if (idx >= 2) td.className = "num";
+          if (idx === 4 && r.saved3Yr > 0) td.style.color = "var(--green)";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderDocker() {
+      currentStack = generateDockerStack({
+        target: document.getElementById("dc-target").value,
+        domain: document.getElementById("dc-domain").value,
+        email: document.getElementById("dc-email").value,
+        retentionDays: document.getElementById("dc-retention").value
+      });
+      document.getElementById("dc-yaml-out").textContent = currentStack.yaml;
+      document.getElementById("dc-env-out").textContent = currentStack.env;
+    }
+
+    function renderSdk() {
+      const res = migrateSentrySdkConfig(
+        document.getElementById("sdk-input").value,
+        document.getElementById("sdk-dest").value,
+        document.getElementById("sdk-dsn").value
+      );
+      const list = document.getElementById("sdk-audit-list");
+      list.textContent = "";
+      for (const f of res.findings) {
+        const li = document.createElement("li");
+        li.className = "audit-item " + (f.severity === "warn" ? "warn" : "ok");
+        li.textContent = f.msg;
+        list.appendChild(li);
+      }
+      document.getElementById("sdk-output").textContent = res.migratedCode;
+    }
+
+    function applyConfig() {
+      const cfg = window.SENTRYSHIFT_CONFIG || {};
+      if (cfg.BETTER_STACK_REF_URL) document.getElementById("cta-betterstack").href = cfg.BETTER_STACK_REF_URL;
+      if (cfg.RAILWAY_REF_URL) document.getElementById("cta-railway").href = cfg.RAILWAY_REF_URL;
+    }
+
+    function initApp() {
+      applyConfig();
+
+      ["in-plan", "in-custom-base", "in-overage", "in-growth", "in-betterstack", "in-railway", "in-vps", "in-ops-hrs"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderTco);
+        document.getElementById(id).addEventListener("change", renderTco);
+      });
+
+      ["dc-target", "dc-domain", "dc-email", "dc-retention"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", renderDocker);
+      });
+      document.getElementById("btn-gen-dc").addEventListener("click", renderDocker);
+      document.getElementById("btn-copy-dc").addEventListener("click", () => {
+        navigator.clipboard.writeText(currentStack.yaml);
+      });
+      document.getElementById("btn-dl-dc").addEventListener("click", () => downloadText("docker-compose.yml", currentStack.yaml));
+      document.getElementById("btn-dl-env").addEventListener("click", () => downloadText(".env", currentStack.env));
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const grp = btn.getAttribute("data-group");
+          const targetId = btn.getAttribute("data-tab");
+          document.querySelectorAll(`.tab-btn[data-group="${grp}"]`).forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(`.tab-pane[data-group="${grp}"]`).forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(targetId).classList.add("active");
+        });
+      });
+
+      document.getElementById("sdk-input").value = DEMO_JS;
+      document.getElementById("btn-migrate-sdk").addEventListener("click", renderSdk);
+      document.getElementById("sdk-dest").addEventListener("change", renderSdk);
+      document.getElementById("btn-demo-js").addEventListener("click", () => {
+        document.getElementById("sdk-input").value = DEMO_JS;
+        renderSdk();
+      });
+      document.getElementById("btn-demo-py").addEventListener("click", () => {
+        document.getElementById("sdk-input").value = DEMO_PY;
+        renderSdk();
+      });
+      document.getElementById("btn-copy-sdk").addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById("sdk-output").textContent);
+      });
+      document.getElementById("btn-dl-checklist").addEventListener("click", () => {
+        const md = buildCutoverChecklistMd(
+          document.getElementById("sdk-dest").value,
+          document.getElementById("dc-domain").value
+        );
+        downloadText("sentry_escape_cutover_checklist.md", md);
+      });
+
+      renderTco();
+      renderDocker();
+      renderSdk();
+    }
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    }
+  </script>
+</body>
+</html>
