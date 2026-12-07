@@ -55,9 +55,9 @@ jobs:
 
 All browser utilities and the GitHub Action auditor are free and 100% air-gapped (`Content-Security-Policy: default-src 'none'`). For CI/CD batch conversion across multi-workspace Terraform states or white-label partner delivery:
 
-- **Team Pro CLI License ($99 one-time)**: Available via automated MoR checkout (offline Python 3 stdlib batch CLI + unit tests).
-- **Solution Partner White-Label License ($499 one-time)**: Single-command `--brand` re-skinning for multi-client Opsgenie -> JSM engagements.
-- **Full Exclusive Source Buyout ($1,999 one-time)**: Turnkey source & white-label rights.
+- **Team Pro CLI License ($99 one-time, MoR invoice)**: [Get Instant Access](https://buy.polar.sh/polar_cl_SMbyHncgKGWiURLVIoobpbPATSAS8Es1hKLxp0F8YSS)
+- **Solution Partner White-Label License ($499 one-time)**: [Get Partner License](https://buy.polar.sh/polar_cl_ZW6dT8Sxs3vYwkcBTfeE8bGkHb66HvhXa53m219CA5w)
+- **Full Exclusive Source Buyout ($1,999 one-time)**: [Acquire Full Bundle](https://buy.polar.sh/polar_cl_hrAoVtukwVewkB7zZGxLyU45cWvOUUZtz0p2D2ql024)
 
 ---
 
