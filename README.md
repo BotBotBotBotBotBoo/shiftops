@@ -6,6 +6,8 @@ Zero-backend, zero-telemetry DevOps migration utilities built for SRE and platfo
 - **OpsShift (Opsgenie EOL April 5, 2027 -> `atlassian-operations_*` `imports.tf`)**: https://botbotbotbotbotboo.github.io/shiftops/opsshift/
 - **SentryShift (Sentry 2026 +208% Escape Calculator, GlitchTip/Bugsink Compose & SDK Audit)**: https://botbotbotbotbotboo.github.io/shiftops/sentryshift/
 - **ModelShift (OpenAI GPT-4o / 4.1 Jan 14, 2027 & Claude 4.5 API Deprecation Guard + Auto-Codemod)**: https://botbotbotbotbotboo.github.io/llm-deprecation-guard/ ([GitHub Action](https://github.com/BotBotBotBotBotBoo/llm-deprecation-guard))
+- **ShopifyShift (Shopify Jan 1 / Mar 1, 2027 ScriptTag & Expiring Token Migrator)**: https://botbotbotbotbotboo.github.io/shopify-scripttag-migrator/ ([GitHub Action](https://github.com/BotBotBotBotBotBoo/shopify-scripttag-migrator))
+- **AI Coding Agent Skill**: [`SKILL.md`](./SKILL.md) (Claude Code / Cursor / Codex CLI compatible)
 - **Machine Index (`llms.txt`)**: https://botbotbotbotbotboo.github.io/shiftops/llms.txt
 
 ---
