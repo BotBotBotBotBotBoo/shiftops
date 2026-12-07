@@ -1,13 +1,21 @@
-# ShiftOps — Air-Gapped DevOps Migration Toolkit
+# ShiftOps — Air-Gapped 2027 FinOps, Cloud Extended Support & Breaking-Cutoff Suite
 
-> Independent, zero-telemetry, browser-side utilities enforcing Content-Security-Policy `default-src 'none'`. No secrets, tfstate files, or source code ever leave the user's machine.
+All tools execute 100% offline (CSP: default-src 'none' in browser; Python 3 stdlib only in CLI/CI/MCP).
 
-## Tools
+## Unified Entry Points
+- ShiftOps Suite Hub: https://botbotbotbotbotboo.github.io/shiftops/
+- ShiftOps Unified MCP Server v2.0.0 (10 Tools) & All-in-One GitHub Action (@v2): https://github.com/BotBotBotBotBotBoo/shiftops-mcp
 
-- [OpsShift: Opsgenie to Atlassian Operations Terraform Migrator](https://botbotbotbotbotboo.github.io/shiftops/opsshift/): Automatically converts `terraform.tfstate` into Terraform 1.5+ `imports.tf` blocks across all 16 official `opsgenie_*` -> `atlassian-operations_*` mappings ahead of the April 5, 2027 Opsgenie EOL. Includes missing composite-ID warnings, JSM Standard vs Premium/Enterprise tier-trap audit, and optional offline Python 3 stdlib CLI for CI/CD and multi-workspace solution partners.
-- [SentryShift: Sentry 2026 +208% Escape Calculator & SDK Migrator](https://botbotbotbotbotboo.github.io/shiftops/sentryshift/): Models 3-year TCO comparing Sentry 2026 Team ($80/mo) & Business ($150/mo) plans against self-hosted GlitchTip/Bugsink or Better Stack, generates local `docker-compose.yml` + `.env` using Web Crypto secrets, and rewrites JS/TS/Python `Sentry.init()` snippets.
+## Live Air-Gapped Web Scanners & GitHub Actions
+- EKSGuard (AWS EKS/GKE/AKS 6x Extended Support $438/mo vs $73/mo, EKS 1.34 Dec 2, 2026): https://botbotbotbotbotboo.github.io/eks-extended-support-guard/
+- RDSGuard (AWS RDS/Aurora & Azure PG Extended Support $876-$1,752/vCPU/yr, Multi-AZ 2x, MySQL 8.0 & PG 11-14): https://botbotbotbotbotboo.github.io/rds-extended-support-guard/
+- ValkeyShift (AWS ElastiCache Redis 4/5/6 +80% Feb 1, 2027, Valkey -20% switch & OpenSearch 2x): https://botbotbotbotbotboo.github.io/elasticache-valkey-guard/
+- CertShift (CA/B SC-081 100-Day TLS Mar 15, 2027 & Sectigo/DigiCert/Chrome clientAuth EKU mTLS ban): https://botbotbotbotbotboo.github.io/tls-100day-mtls-guard/
+- ModelShift (OpenAI GPT-4o/4.1 Jan 14, 2027 & Anthropic Claude 4.5 Jan 22, 2027): https://botbotbotbotbotboo.github.io/llm-deprecation-guard/
+- ShopifyShift (Shopify Jan 1 Expiring Tokens & Mar 1, 2027 ScriptTag removal): https://botbotbotbotbotboo.github.io/shopify-scripttag-migrator/
+- OpsShift (Atlassian Opsgenie Apr 5, 2027 Terraform EOL): https://botbotbotbotbotboo.github.io/shiftops/opsshift/
+- SentryShift (Sentry +208% Pricing Escape Kit): https://botbotbotbotbotboo.github.io/shiftops/sentryshift/
 
-## Commercial & White-Label Licensing
-
-- All web utilities are free to run locally with zero sign-up.
-- Enterprise CLI pack and full white-label source licensing are available for Atlassian Solution Partners and DevOps consultancies.
+## Instant-Download Pro CLI Bundles
+- AWS Extended Support FinOps Trifecta Bundle ($69, 3 CLIs: EKS + RDS + Valkey): https://buy.polar.sh/polar_cl_E1MRknWo7DtQwd2ul0OIHPgqJmCQLeS0rqH0V1l7o0X
+- ShiftOps 2027 Ultimate Complete Suite ($199, All 7 Pro CLIs, $343 value): https://buy.polar.sh/polar_cl_RxlwymhWcuNVPvUFFPl3j3KDgv4YbfYjD0fkq1h46jU
